@@ -1,31 +1,58 @@
-import { Activity, Building2, FileBarChart2, LogOut, Radio, ShieldCheck } from 'lucide-react'
+import { Building2, FileBarChart2, LogOut, Menu, Radio, ShieldCheck, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
-import { Button } from '../button'
-import { Notice } from '../notice'
-import type { AppShellProps } from './types'
-import { Account, AccountName, Brand, Frame, Header, Main, Navigation, Sidebar } from './styles'
+import { useAppShell } from '@/hooks/useAppShell'
+import { Button } from '@/components/Button'
+import { Notice } from '@/components/Notice'
+import type { AppShellProps } from '@/components/AppShell/types'
+import {
+  Account,
+  AccountName,
+  Brand,
+  CloseMenuButton,
+  DrawerHeader,
+  Frame,
+  Header,
+  Main,
+  MenuButton,
+  Navigation,
+  Overlay,
+  Sidebar,
+} from '@/components/AppShell/styles'
 
 export function AppShell({ children }: AppShellProps) {
-  const { profile, signOut, authError } = useAuth()
-  const isAdmin = profile?.role === 'admin'
+  const { profile, authError, isAdmin, mobileNavigation, signOut } = useAppShell()
 
   return (
     <Frame>
-      <Sidebar>
-        <Brand>
-          <Activity size={26} />
-          <div><strong>GESTOR</strong><span>INTELIGÊNCIA DE COMUNICAÇÃO</span></div>
-        </Brand>
-        <Navigation aria-label="Navegação principal">
+      {mobileNavigation.isOpen && (
+        <Overlay
+          type="button"
+          aria-label="Fechar menu de navegação"
+          onClick={mobileNavigation.close}
+        />
+      )}
+      <Sidebar $isOpen={mobileNavigation.isOpen}>
+        <DrawerHeader>
+          <Brand>
+            <img src="/branding/arquea-tecnologia-branco.svg" alt="Arquea Tecnologia" />
+          </Brand>
+          <CloseMenuButton
+            type="button"
+            aria-label="Fechar menu"
+            onClick={mobileNavigation.close}
+          >
+            <X size={20} />
+          </CloseMenuButton>
+        </DrawerHeader>
+        <Navigation id="primary-navigation" aria-label="Navegação principal">
           {isAdmin ? (
             <>
-              <NavLink to="/admin" end><ShieldCheck size={18} /> Visão geral</NavLink>
-              <NavLink to="/admin/organizations" end><Building2 size={18} /> Organizações</NavLink>
-              <NavLink to="/admin/monitoring" end><Radio size={18} /> Monitoramento</NavLink>
+              <NavLink to="/admin" end onClick={mobileNavigation.close}><ShieldCheck size={18} /> Visão geral</NavLink>
+              <NavLink to="/admin/organizations" end onClick={mobileNavigation.close}><Building2 size={18} /> Organizações</NavLink>
+              <NavLink to="/admin/monitoring" end onClick={mobileNavigation.close}><Radio size={18} /> Monitoramento</NavLink>
             </>
           ) : (
-            <NavLink to="/dashboard" end><FileBarChart2 size={18} /> Dashboard</NavLink>
+            <NavLink to="/dashboard" end onClick={mobileNavigation.close}><FileBarChart2 size={18} /> Dashboard</NavLink>
           )}
         </Navigation>
         <Account>
@@ -33,7 +60,7 @@ export function AppShell({ children }: AppShellProps) {
             <strong>{profile?.name || profile?.email}</strong>
             <span>{isAdmin ? 'Administradora' : profile?.organizationName}</span>
           </AccountName>
-          <Button variant="quiet" size="small" onClick={() => { void signOut().catch(() => undefined) }}>
+          <Button variant="quiet" size="small" onClick={signOut}>
             <LogOut size={15} /> Sair
           </Button>
         </Account>
@@ -41,6 +68,15 @@ export function AppShell({ children }: AppShellProps) {
       <Main>
         {authError && <Notice tone="error">{authError}</Notice>}
         <Header>
+          <MenuButton
+            type="button"
+            aria-label={mobileNavigation.isOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-controls="primary-navigation"
+            aria-expanded={mobileNavigation.isOpen}
+            onClick={mobileNavigation.toggle}
+          >
+            <Menu size={19} />
+          </MenuButton>
           <div>
             <h1>{isAdmin ? 'Painel administrativo' : profile?.organizationName || 'Monitoramento'}</h1>
             <p>Monitoramento diário de inteligência de comunicação</p>

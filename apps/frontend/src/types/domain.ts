@@ -60,15 +60,16 @@ export interface DashboardData {
     sourceUrl: string | null
     channelName: string
     sentiment: 'positive' | 'neutral' | 'negative'
-    publishedAt: string
+    publishedAt: string | null
   }>
   comments: Array<{
     id: string
     content: string
     channelName: string
-    profile: 'militante' | 'simpatizante' | 'detrator'
+    profile: 'militante' | 'simpatizante' | 'detrator' | null
     sentiment: 'positive' | 'neutral' | 'negative'
-    commentedAt: string
+    commentedAt: string | null
+    newsTitle: string | null
   }>
   recommendations: Array<{
     id: string
